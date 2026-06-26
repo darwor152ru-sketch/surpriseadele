@@ -1,0 +1,1309 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нежный дизайн • Твой проект</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --main-bg: #FFF0F5;
+            --card-bg: #FFFFFF;
+            --text-color: #4A3040;
+            --accent-color: #D88B9A;
+            --soft-shadow: 0 15px 35px rgba(216, 139, 154, 0.15);
+            --border-radius: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--main-bg);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            background-image: radial-gradient(circle, #e0b0bf 1px, transparent 1px);
+            background-size: 35px 35px;
+            overflow-x: hidden;
+        }
+
+        /* ===========================
+           ПАДАЮЩИЕ ЛЕПЕСТКИ
+           =========================== */
+        .falling-petals {
+            position: fixed;
+            top: -120px;
+            left: 0;
+            width: 100%;
+            height: 130%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            top: -60px;
+            font-size: 28px;
+            animation: fall linear infinite;
+            opacity: 0.45;
+            pointer-events: none;
+            user-select: none;
+            filter: blur(0.3px);
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-60px) rotate(0deg) scale(1); opacity: 0; }
+            5% { opacity: 0.5; }
+            85% { opacity: 0.4; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(0.3); opacity: 0; }
+        }
+
+        /* ===========================
+           ОБЛОЖКА
+           =========================== */
+        .cover-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--main-bg);
+            background-image: radial-gradient(circle, #e0b0bf 1px, transparent 1px);
+            background-size: 35px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .cover-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .cover-content {
+            text-align: center;
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1001;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .cover-icon {
+            font-size: 90px;
+            display: block;
+            margin-bottom: 25px;
+            animation: pulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 8px 15px rgba(216, 139, 154, 0.3));
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .cover-question {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+            line-height: 1.3;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(216, 139, 154, 0.2);
+        }
+
+        .cover-hint {
+            font-weight: 300;
+            font-size: 1rem;
+            color: #b8909a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .cover-hint span {
+            display: inline-block;
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        .cover-hint span:nth-child(2) { animation-delay: 0.2s; }
+        .cover-hint span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* ===========================
+           КОТИК НА ОБЛОЖКЕ
+           =========================== */
+        .cover-cat {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 60px;
+            animation: catWave 2s ease-in-out infinite;
+            z-index: 1002;
+            pointer-events: none;
+        }
+
+        @keyframes catWave {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-50%) rotate(-8deg); }
+            75% { transform: translateX(-50%) rotate(8deg); }
+        }
+
+        /* ===========================
+           ФЕЙЕРВЕРК
+           =========================== */
+        #fireworkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #fireworkCanvas.active {
+            opacity: 1;
+        }
+
+        /* ===========================
+           ОБЩИЙ КОНТЕЙНЕР ДЛЯ СТРАНИЦ
+           =========================== */
+        .pages-wrapper {
+            max-width: 700px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-slide {
+            display: none;
+            flex-direction: column;
+            gap: 28px;
+            animation: fadeSlideIn 0.7s ease;
+        }
+
+        .page-slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===========================
+           КАРТОЧКИ
+           =========================== */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 35px 30px;
+            box-shadow: var(--soft-shadow);
+            border: 1px solid rgba(216, 139, 154, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 40px rgba(216, 139, 154, 0.25);
+        }
+
+        /* ===========================
+           2-я СТРАНИЦА: ФОТО ЧЕЛОВЕКА + ПОЗДРАВЛЕНИЕ
+           =========================== */
+        .person-photo-card {
+            text-align: center;
+            padding: 30px 25px;
+        }
+
+        .person-photo {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #FFD1DC;
+            box-shadow: 0 10px 30px rgba(216, 139, 154, 0.25);
+            margin-bottom: 18px;
+        }
+
+        .person-name {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .person-greeting {
+            font-weight: 300;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #6B5560;
+            max-width: 450px;
+            margin: 0 auto 5px auto;
+        }
+
+                 .person-signature {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.2rem;
+            color: #c98a99;
+            margin-top: 10px;
+        }
+
+        /* ===========================
+           МИНИ-КАРТОЧКИ ЛЮДЕЙ (4 шт. в сетке)
+           =========================== */
+        .person-mini-card {
+            text-align: center;
+            padding: 22px 15px;
+        }
+
+        .person-mini-photo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #FFD1DC;
+            box-shadow: 0 6px 18px rgba(216, 139, 154, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .person-mini-name {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            margin-bottom: 6px;
+        }
+
+        .person-mini-text {
+            font-weight: 300;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #6B5560;
+        }
+
+        /* Адаптация: на телефонах — в 1 колонку */
+        @media (max-width: 500px) {
+            .person-mini-photo {
+                width: 70px;
+                height: 70px;
+            }
+            .person-mini-name {
+                font-size: 1rem;
+            }
+            .person-mini-text {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Галерея */
+        .gallery-img {            
+	    width: 100%;
+            max-width: 400px;
+            border-radius: 16px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .gallery-img.switching {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .gallery-btn {
+            background: #D88B9A;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-btn:hover {
+            background: #C07A89;
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(216, 139, 154, 0.35);
+        }
+
+        .photo-counter {
+            line-height: 40px;
+            color: #9A7E8A;
+            font-weight: 500;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        /* ===========================
+           3-я СТРАНИЦА
+           =========================== */
+        .header-section {
+            text-align: center;
+        }
+
+        .header-section .icon {
+            font-size: 44px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        #typewriter {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 2.8rem;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            min-height: 3.4rem;
+        }
+
+        #typewriter::after {
+            content: '|';
+            animation: blink 0.8s step-end infinite;
+            color: var(--accent-color);
+            font-weight: 300;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .header-section .subtitle {
+            font-weight: 300;
+            font-size: 1.1rem;
+            color: #9A7E8A;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .content-section h2 {
+            font-weight: 600;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-section p {
+            font-weight: 300;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: var(--accent-color);
+            margin: 20px 0;
+            opacity: 0.5;
+            border-radius: 5px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: #FFF8FA;
+            padding: 18px 15px;
+            border-radius: 18px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .detail-item:hover { background: #FFEFF3; }
+
+        .detail-item .emoji {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .detail-item .label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+        }
+
+        .detail-item .value {
+            font-weight: 400;
+            font-size: 1rem;
+            margin-top: 4px;
+        }
+
+        /* ===========================
+           4-я СТРАНИЦА: ПОДАРОК
+           =========================== */
+        .gift-box-container {
+            text-align: center;
+            position: relative;
+        }
+
+        .gift-box {
+            display: inline-block;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s ease;
+            z-index: 2;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.08);
+        }
+
+        .gift-emoji {
+            font-size: 130px;
+            display: block;
+            animation: giftBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 10px 25px rgba(216, 139, 154, 0.35));
+            transition: all 0.4s ease;
+        }
+
+        @keyframes giftBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .gift-box.opened .gift-emoji {
+            animation: none;
+            transform: scale(1.2);
+            filter: drop-shadow(0 15px 35px rgba(255, 215, 0, 0.6));
+        }
+
+        .gift-hint {
+            font-weight: 300;
+            font-size: 1rem;
+            color: #b8909a;
+            letter-spacing: 2px;
+            margin-top: 15px;
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        .gift-surprise {
+            display: none;
+            margin-top: 25px;
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .gift-surprise.show {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0) rotate(-10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .surprise-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD700, #FFB6C1);
+            color: #4A3040;
+            text-decoration: none;
+            padding: 18px 35px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(216, 139, 154, 0.4);
+            transition: all 0.3s ease;
+            border: 3px solid #FFD1DC;
+        }
+
+        .surprise-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(216, 139, 154, 0.5);
+            background: linear-gradient(135deg, #FFE44D, #FFC2D1);
+        }
+
+        .surprise-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        /* ===========================
+           КОТИКИ НА 4-й СТРАНИЦЕ
+           =========================== */
+        .gift-cats {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .cat-left, .cat-right {
+            font-size: 50px;
+            transition: all 0.5s ease;
+            display: inline-block;
+        }
+
+        .cat-left {
+            animation: catDanceLeft 1.5s ease-in-out infinite;
+        }
+
+        .cat-right {
+            animation: catDanceRight 1.5s ease-in-out infinite;
+        }
+
+        @keyframes catDanceLeft {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(-10deg) translateY(-8px); }
+            75% { transform: rotate(10deg) translateY(-5px); }
+        }
+
+        @keyframes catDanceRight {
+            0%, 100% { transform: rotate(0deg) translateY(0) scaleX(-1); }
+            25% { transform: rotate(10deg) translateY(-8px) scaleX(-1); }
+            75% { transform: rotate(-10deg) translateY(-5px) scaleX(-1); }
+        }
+
+        /* Котики радуются после открытия */
+        .gift-box.opened ~ .gift-cats .cat-left,
+        .gift-box.opened ~ .gift-cats .cat-right {
+            animation-duration: 0.4s;
+            font-size: 65px;
+        }
+
+        /* ===========================
+           КНОПКИ
+           =========================== */
+        .button {
+            display: inline-block;
+            background: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            padding: 14px 35px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 10px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(216, 139, 154, 0.35);
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .button:hover {
+            background: #C07A89;
+            box-shadow: 0 12px 22px rgba(216, 139, 154, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .button:active { transform: scale(0.96); }
+
+        .button-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--accent-color);
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            border: 2px solid var(--accent-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .button-outline:hover {
+            background: var(--accent-color);
+            color: white;
+            box-shadow: 0 8px 18px rgba(216, 139, 154, 0.3);
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .music-btn {
+            background: none;
+            border: 2px solid #D88B9A;
+            color: #D88B9A;
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .music-btn:hover {
+            background: #D88B9A;
+            color: white;
+        }
+
+        /* Конфетти */
+        .confetti-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 18px;
+            transition: all 0.9s ease-out;
+        }
+
+        /* Секретное послание */
+        #secretMessage {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Адаптация */
+        @media (max-width: 500px) {
+            .cover-question { font-size: 1.8rem; }
+            .cover-icon { font-size: 65px; }
+            .cover-cat { font-size: 45px; bottom: 25px; }
+            .details-grid { grid-template-columns: 1fr; }
+            .persons-grid { grid-template-columns: 1fr 1fr !important; }
+            .persons-grid .person-mini-card[style*="grid-column"] {
+                grid-column: auto !important;
+            }
+            #typewriter { font-size: 2.2rem; min-height: 2.6rem; }
+            .person-photo { width: 130px; height: 130px; }
+            .person-name { font-size: 1.6rem; }
+            .gift-emoji { font-size: 100px; }
+            .cat-left, .cat-right { font-size: 40px; }
+        }   
+ </style>
+</head>
+<body>
+
+    <!-- ПАДАЮЩИЕ ЛЕПЕСТКИ -->
+    <div class="falling-petals" id="petalsContainer"></div>
+
+    <!-- КАНВАС ДЛЯ ФЕЙЕРВЕРКА -->
+    <canvas id="fireworkCanvas"></canvas>
+
+    <!-- =========================== -->
+    <!-- 1-я СТРАНИЦА: ОБЛОЖКА -->
+    <!-- =========================== -->
+    <div class="cover-screen" id="coverScreen" onclick="openInvitation()">
+        <div class="cover-content">
+            <span class="cover-icon"></span>
+            <p class="cover-question">
+                А какой<br>сегодня день?
+            </p>
+            <p class="cover-hint">
+                <span>н</span><span>а</span><span>ж</span><span>м</span><span>и</span> 
+                &nbsp;
+                <span>с</span><span>ю</span><span>д</span><span>а</span> 
+                &nbsp;
+                <span>✨</span>
+            </p>
+        </div>
+        
+        <!-- 🐱 КОТИК НА ОБЛОЖКЕ -->
+        <div class="cover-cat">🐱</div>
+    </div>
+
+    <!-- =========================== -->
+    <!-- ОБЁРТКА ДЛЯ СТРАНИЦ 2, 3, 4 -->
+    <!-- =========================== -->
+    <div class="pages-wrapper" id="pagesWrapper" style="display: none;">
+        
+        <!-- =========================== -->
+        <!-- 2-я СТРАНИЦА -->
+        <!-- =========================== -->
+        <div class="page-slide active" id="page2">
+            
+            <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+            <div class="card" style="text-align: center; padding: 25px 30px;">
+                <h2 style="font-weight: 600; font-size: 1.3rem; color: #D88B9A; margin: 0;">
+                    Все это - для тебя(и психическая травма тоже)
+                </h2>
+                <p style="font-weight: 300; font-size: 0.9rem; color: #b8909a; margin-top: 8px;">
+                    Самые тёплые слова от самых близких и не очень 🤫
+                </p>
+            </div>
+            
+            <!-- СЕТКА ИЗ 5-ТИ ЧЕЛОВЕК (3 сверху + 2 снизу) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px;" class="persons-grid">
+                
+                <!-- 👤 ЧЕЛОВЕК 1 -->
+                <div class="card person-mini-card">
+                    <img class="person-mini-photo" 
+                         src=https://i.postimg.cc/ZnzgxhhK/nika.jpg
+                         alt="Фото 1" />
+                    <h3 class="person-mini-name">ю бойфренд Николюша</h3>
+                    <p class="person-mini-text">
+                        Желаю лёгкости в принятии решений и кайфа от каждого нового дня, продолжай быть самой прекрасной и милой девушкой, люблю тебя💗
+                    </p>
+                </div>
+                
+                <!-- 👤 ЧЕЛОВЕК 2 -->
+                <div class="card person-mini-card">
+                    <img class="person-mini-photo" 
+                         src=https://i.postimg.cc/13MQR41J/dasa-belaa.jpg 
+                         alt="Фото 2" />
+                    <h3 class="person-mini-name">Дашуля</h3>
+                    <p class="person-mini-text">
+                        С 18-летием, моя родная! В этот день хочется сказать тебе самое главное: ты — невероятная, прекрасная. Спасибо, что ты есть в моей жизни. Люблю тебя бесконечно💋 Ты у меня самая лучшая! Желаю поступить туда, куда хотела❤️
+                    </p>
+                </div>
+                
+                <!-- 👤 ЧЕЛОВЕК 3 -->
+                <div class="card person-mini-card">
+                    <img class="person-mini-photo" 
+                         src=https://i.postimg.cc/fTf45kyN/lerusik.jpg
+                         alt="Фото 3" />
+                    <h3 class="person-mini-name">Лерочка</h3>
+                    <p class="person-mini-text">
+                        Аделина любимая поздравляю тебя с днем рождения желаю тебе всего самого наилучшего!  Держи теранову и она будет держать тебя!💕
+                    </p>
+                </div>
+                
+                <!-- 👤 ЧЕЛОВЕК 4 (второй ряд, первая колонка) -->
+                <div class="card person-mini-card" style="grid-column: 1 / 2;">
+                    <img class="person-mini-photo" 
+                         src="C:\Users\darwo\OneDrive\Desktop\сайт адель\даша работа.jpg"
+                         alt="Фото 4" />
+                    <h3 class="person-mini-name">мини Даша</h3>
+                    <p class="person-mini-text">
+                        Аделька фрикаделька я поздравляю тебя с днём рождения!Желаю тебе больших успехов в жизни,многа деняк и желаю,что бы в скором будущем ты полетела в Италию.А так же,любви,счастья ну и конечно же здоровья!!!😈
+                    </p>
+                </div>
+                
+                <!-- 👤 ЧЕЛОВЕК 5 (второй ряд, вторая колонка) -->
+                <div class="card person-mini-card" style="grid-column: 2 / 3;">
+                    <img class="person-mini-photo" 
+                         src=https://i.postimg.cc/CLNtktPt/mraz'-belaa.jpg
+                         alt="Фото 5" />
+                    <h3 class="person-mini-name">Илюша-гавнюша</h3>
+                    <p class="person-mini-text">
+                        Поздравляю, Адель, теперь ты официально старость и несмотря на то, что ты по мне сохнешь, ты всё равно плесень💋 Желаю тебе здоровья, хорошей пенсии и меньше морщин❤️
+                    </p>
+                </div>
+                
+            </div>
+            
+            <!-- ГАЛЕРЕЯ «НАШИ МОМЕНТЫ» -->
+            <div class="card" style="text-align: center; padding: 25px 30px;">
+                <h2 style="font-weight: 600; font-size: 1.2rem; margin-bottom: 15px; color: #D88B9A;">
+                    📸 Наши моменты
+                </h2>
+                <div style="position: relative; display: inline-block; max-width: 100%;">
+                    <img id="galleryImg" class="gallery-img" 
+                         src=https://i.postimg.cc/tg5phwhQ/1.jpg 
+                         alt="мимими" />
+                    <div style="margin-top: 15px; display: flex; gap: 18px; justify-content: center; align-items: center;">
+                        <button class="gallery-btn" onclick="prevPhoto()">◀</button>
+                        <span class="photo-counter" id="photoCounter">1 / 3</span>
+                        <button class="gallery-btn" onclick="nextPhoto()">▶</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- КНОПКА «ДАЛЬШЕ» -->
+            <div class="button-container">
+                <button class="button-outline" onclick="goToPage3()">
+                    Дальше ✦
+                </button>
+            </div>
+            
+        </div>        
+	<!-- =========================== -->
+        <!-- 3-я СТРАНИЦА -->
+        <!-- =========================== -->
+        <div class="page-slide" id="page3">
+            
+            <!-- ЗАГОЛОВОК -->
+            <div class="card header-section">
+                <span class="icon"></span>
+                <h1 id="typewriter"></h1>
+                <p class="subtitle">сохраняя тёплые моменты</p>
+                <p id="secretMessage" style="display: none; margin-top: 15px; font-style: italic; color: #D88B9A; font-size: 1.1rem;">
+                    Моя жизнь без тебя,как пиво без рыбы-вроде и хорошо,но чего-то не хватает🥵💋🍒🍆🍑🥵😈
+                </p>
+                <p id="doubleClickHint" style="font-size: 0.7rem; color: #c9a8b3; margin-top: 5px; letter-spacing: 1px;">
+                    дважды нажми на заголовок
+                </p>
+            </div>
+            
+            <!-- ОСНОВНОЙ ТЕКСТ -->
+            <div class="card content-section">
+                <h2>Любимая Аделюша💋</h2>
+                <p>
+                    Пусть этот день будет наполнен светом, нежностью и приятными сюрпризами(✨премия✨). 
+                    Ты заслуживаешь самого искреннего счастья и улыбок,нервов(моим после этого проекта сосвем плохо)😘.
+                </p>
+                <p>
+                    Помни, что в каждом мгновении есть что-то прекрасное(но не в трн). 
+                    Остановись, вдохни и почувствуй этот момент(вацок,ты что-то не чувствуешь!🫵почувствуй!🧏)
+                </p>
+                <div class="divider"></div>
+                <p style="font-style: italic; color: #9A7E8A; text-align: right;">
+                    «когда-нибудь нам выдадут премию😭🙏»
+                </p>
+            </div>
+            
+            <!-- ДЕТАЛИ -->
+            <div class="card">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="emoji">📅</span>
+                        <span class="label">Когда</span>
+                        <span class="value">27 июня, 2026</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="emoji">📍</span>
+                        <span class="label">Место</span>
+                        <span class="value">сюрприз</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="emoji">🎁</span>
+                        <span class="label">Повод</span>
+                        <span class="value">бухич</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="emoji">💌</span>
+                        <span class="label">Дресс-код</span>
+                        <span class="value">Улыбка обязательна и образ на 💯 из 10🥵</span>
+                    </div>
+                </div>
+                
+                <div class="button-container">
+                    <button class="button" onclick="goToGiftPage()">
+                        Сюрпрайз мазафака🎁
+                    </button>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="music-btn" onclick="toggleMusic()" id="musicButton">
+                        🎵 Пауза
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- =========================== -->
+        <!-- 4-я СТРАНИЦА: ПОДАРОК -->
+        <!-- =========================== -->
+        <div class="page-slide" id="page4">
+            
+            <div class="card gift-box-container">
+                <h2 style="font-weight: 600; font-size: 1.3rem; margin-bottom: 10px; color: #D88B9A; text-align: center;">
+                    🎀 Твой подарок-это я 🎀
+                </h2>
+                
+                <!-- 🐱 КОТИКИ ПО БОКАМ ОТ ПОДАРКА -->
+                <div class="gift-cats">
+                    <span class="cat-left">🐱</span>
+                    
+                    <!-- КОРОБКА С ПОДАРКОМ -->
+                    <div class="gift-box" id="giftBox" onclick="openGift()">
+                        <span class="gift-emoji" id="giftEmoji">🎁</span>
+                    </div>
+                    
+                    <span class="cat-right">🐱</span>
+                </div>
+                
+                <p class="gift-hint" id="giftHint" style="margin-top: 5px;">
+                    <span>н</span><span>а</span><span>ж</span><span>м</span><span>и</span> 
+                    &nbsp;
+                    <span>н</span><span>а</span> 
+                    &nbsp;
+                    <span>п</span><span>о</span><span>д</span><span>а</span><span>р</span><span>о</span><span>к</span>
+                </p>
+                
+                <!-- СЮРПРИЗ ВНУТРИ -->
+                <div class="gift-surprise" id="giftSurprise">
+                    <p class="surprise-text">🎉От сердца и почек(теперь у меня она одна) дарю тебе:</p>
+                    <a href="https://vk.ru/lesgolubeva" target="_blank" class="surprise-link">
+                         Открыть сюрпрайз 
+                    </a>
+                    <p style="margin-top: 15px; font-size: 0.85rem; color: #b8909a;">
+                        свяжись утром с фотографом и запланируй себе любимой мини праздник💋Это для тебя с любовью или нет🧐🤫
+                    </p>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="music-btn" onclick="toggleMusic()" id="musicButton2">
+                    🎵 Пауза
+                </button>
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <!-- АУДИО-ПЛЕЕР -->
+    <audio id="bgMusic" preload="auto" loop>
+        <source src=Barbarika_-_S_Dnem_Rozhdeniya_73513282.mp3
+    </audio>
+
+    <script>
+        // ===========================
+        // ПАДАЮЩИЕ ЛЕПЕСТКИ
+        // ===========================
+        function createPetals() {
+            const container = document.getElementById('petalsContainer');
+            const petalEmojis = ['🌸', '💮', '🌷', '🪷', '✿', '❀', '💠', '🩷'];
+            for (let i = 0; i < 25; i++) {
+                const petal = document.createElement('span');
+                petal.className = 'petal';
+                petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.fontSize = (Math.random() * 22 + 16) + 'px';
+                petal.style.animationDuration = (Math.random() * 12 + 10) + 's';
+                petal.style.animationDelay = (Math.random() * 10) + 's';
+                petal.style.opacity = (Math.random() * 0.3 + 0.2);
+                container.appendChild(petal);
+            }
+        }
+        createPetals();
+
+        // ===========================
+        // ФЕЙЕРВЕРК
+        // ===========================
+        const canvas = document.getElementById('fireworkCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId = null;
+        let isFireworkRunning = false;
+
+        const particleTypes = ['heart', 'star', 'circle', 'sparkle'];
+        const colors = [
+            '#FF6B8A', '#FF8FAB', '#FFB3C6', '#FFC2D1',
+            '#FFD1DC', '#FFE0E8', '#FFF0F3', '#FFFFFF',
+            '#D88B9A', '#E8A0B0', '#F4B8C6', '#FFCDD8',
+            '#FFD700', '#FFF3B0', '#FFE4E1', '#FFB7C5'
+        ];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticle(x, y, type) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 8 + 4;
+            const size = Math.random() * 12 + 8;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            return {
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - Math.random() * 4 - 2,
+                size, color,
+                type: type || particleTypes[Math.floor(Math.random() * particleTypes.length)],
+                life: 1,
+                decay: Math.random() * 0.015 + 0.008,
+                rotation: Math.random() * Math.PI * 2,
+                rotationSpeed: (Math.random() - 0.5) * 0.15,
+                gravity: 0.08,
+                shimmer: Math.random() * Math.PI * 2
+            };
+        }
+
+        function drawHeart(ctx, x, y, size, color, alpha) {
+            ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath();
+            const s = size / 16;
+            ctx.moveTo(x, y + s * 5);
+            ctx.bezierCurveTo(x, y + s * 2, x - s * 8, y + s * 2, x - s * 8, y - s * 3);
+            ctx.bezierCurveTo(x - s * 8, y - s * 9, x, y - s * 11, x, y - s * 3);
+            ctx.bezierCurveTo(x, y - s * 11, x + s * 8, y - s * 9, x + s * 8, y - s * 3);
+            ctx.bezierCurveTo(x + s * 8, y + s * 2, x, y + s * 2, x, y + s * 5);
+            ctx.fill(); ctx.restore();
+        }
+
+        function drawStar(ctx, x, y, size, color, alpha, rotation) {
+            ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+            ctx.translate(x, y); ctx.rotate(rotation); ctx.beginPath();
+            const spikes = 5, outerRadius = size, innerRadius = size / 2.5;
+            for (let i = 0; i < spikes * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                const px = Math.cos(angle) * radius, py = Math.sin(angle) * radius;
+                i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+
+        function drawCircle(ctx, x, y, size, color, alpha, shimmer) {
+            ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+            const gradient = ctx.createRadialGradient(x, y, 0, x, y, size * 1.8);
+            gradient.addColorStop(0, color); gradient.addColorStop(0.5, color); gradient.addColorStop(1, 'transparent');
+            ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(x, y, size * 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSparkle(ctx, x, y, size, color, alpha, rotation) {
+            ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+            ctx.translate(x, y); ctx.rotate(rotation);
+            const s = size;
+            ctx.fillRect(-s * 0.15, -s, s * 0.3, s * 2);
+            ctx.fillRect(-s, -s * 0.15, s * 2, s * 0.3);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-s * 0.1, -s * 0.7, s * 0.2, s * 1.4);
+            ctx.restore();
+        }
+
+        function burst(x, y, particleCount) {
+            for (let i = 0; i < particleCount; i++) particles.push(createParticle(x, y));
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= 0.995;
+                p.life -= p.decay; p.rotation += p.rotationSpeed; p.shimmer += 0.1;
+                const alpha = Math.max(0, p.life);
+                switch (p.type) {
+                    case 'heart': drawHeart(ctx, p.x, p.y, p.size, p.color, alpha); break;
+                    case 'star': drawStar(ctx, p.x, p.y, p.size, p.color, alpha, p.rotation); break;
+                    case 'circle': drawCircle(ctx, p.x, p.y, p.size, p.color, alpha, p.shimmer); break;
+                    case 'sparkle': drawSparkle(ctx, p.x, p.y, p.size, p.color, alpha, p.rotation); break;
+                    default: drawCircle(ctx, p.x, p.y, p.size, p.color, alpha, p.shimmer);
+                }
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            if (particles.length > 0 || isFireworkRunning) {
+                animationId = requestAnimationFrame(animate);
+            } else {
+                animationId = null; canvas.classList.remove('active'); isFireworkRunning = false;
+            }
+        }
+
+        function launchFireworks() {
+            if (isFireworkRunning) return;
+            isFireworkRunning = true; canvas.classList.add('active');
+            const cx = canvas.width / 2, cy = canvas.height / 2;
+            setTimeout(() => burst(cx, cy - 50, 60), 0);
+            setTimeout(() => burst(cx - 120, cy - 100, 50), 200);
+            setTimeout(() => burst(cx + 120, cy - 100, 50), 350);
+            setTimeout(() => burst(cx, cy - 180, 70), 550);
+            setTimeout(() => burst(cx - 200, cy - 60, 45), 700);
+            setTimeout(() => burst(cx + 200, cy - 60, 45), 800);
+            setTimeout(() => burst(cx, cy - 140, 90), 950);
+            setTimeout(() => burst(cx - 80, cy - 170, 55), 1100);
+            setTimeout(() => burst(cx + 80, cy - 170, 55), 1150);
+            setTimeout(() => { isFireworkRunning = false; }, 3000);
+            if (!animationId) animate();
+        }
+
+        // ===========================
+        // ГАЛЕРЕЯ ФОТО
+        // ===========================
+        const photos = [
+            "https://i.postimg.cc/Jtwfw5bq/2.jpg",
+            "https://i.postimg.cc/05Lj2gn4/3.jpg",
+	    "https://i.postimg.cc/LsC4cGnd/4.jpg",
+	    "https://i.postimg.cc/qBCBFbrt/5.jpg",
+	    "https://i.postimg.cc/J4NrrsGs/5-mez-6.jpg",
+	    "https://i.postimg.cc/pd4bYvpc/6.jpg",
+	    "https://i.postimg.cc/52t2sx2j/7.jpg",
+	    "https://i.postimg.cc/Wzj2gVHB/8.jpg",
+	    "https://i.postimg.cc/SKPPBpb4/9.jpg",
+	    "https://i.postimg.cc/8kBkDFFr/10.jpg",
+	    "https://i.postimg.cc/Nfdg9W73/11.jpg",
+	    "https://i.postimg.cc/25Zmt3RN/12.jpg",
+	    "https://i.postimg.cc/bJ0PzMwT/mez-12-i-13.jpg",
+	    "https://i.postimg.cc/HnBCMy5w/13.jpg",
+	    "https://i.postimg.cc/Hskmg61G/14.jpg",
+	    "https://i.postimg.cc/YSYK3VYv/15.jpg",
+	    "https://i.postimg.cc/L54cm87B/16.jpg",
+	    "https://i.postimg.cc/nczy5Mqf/17.jpg",
+	    "https://i.postimg.cc/7LDXFQjM/18.jpg",
+	    "https://i.postimg.cc/G3s7sYPL/mez-18-i-19.jpg",
+	    "https://i.postimg.cc/RZvX8Dk7/19.jpg",
+	    "https://i.postimg.cc/MHkYYP7C/20.jpg",
+	    "https://i.postimg.cc/YqH3GPq3/21.jpg",
+        ];
+        let currentPhoto = 0;
+        const galleryImg = document.getElementById('galleryImg');
+        const photoCounter = document.getElementById('photoCounter');
+
+        function updatePhoto() {
+            if (!galleryImg) return;
+            galleryImg.classList.add('switching');
+            setTimeout(() => {
+                galleryImg.src = photos[currentPhoto];
+                galleryImg.classList.remove('switching');
+            }, 250);
+            photoCounter.textContent = (currentPhoto + 1) + ' / ' + photos.length;
+        }
+        function nextPhoto() { currentPhoto = (currentPhoto + 1) % photos.length; updatePhoto(); }
+        function prevPhoto() { currentPhoto = (currentPhoto - 1 + photos.length) % photos.length; updatePhoto(); }
+
+        // ===========================
+        // КОНФЕТТИ
+        // ===========================
+        function launchConfetti(x, y, count = 40) {
+            const emojis = ['✨', '💕', '🌸', '🌟', '💖', '🎀', '🩷', '💫', '🌺', '💝', '🎉', '🎊', '💎', '🦋'];
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'confetti-particle';
+                spark.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                spark.style.left = x + 'px'; spark.style.top = y + 'px';
+                spark.style.fontSize = (Math.random() * 22 + 14) + 'px';
+                document.body.appendChild(spark);
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 200 + 80;
+                requestAnimationFrame(() => {
+                    spark.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance - 50}px) scale(0) rotate(${Math.random() * 720}deg)`;
+                    spark.style.opacity = '0';
+                });
+                setTimeout(() => spark.remove(), 1000);
+            }
+        }
+
+        // ===========================
+        // ОТКРЫТИЕ ПОДАРКА
+        // ===========================
+        let giftOpened = false;
+        function openGift() {
+            if (giftOpened) return;
+            giftOpened = true;
+            const giftBox = document.getElementById('giftBox');
+            const giftEmoji = document.getElementById('giftEmoji');
+            const giftHint = document.getElementById('giftHint');
+            const giftSurprise = document.getElementById('giftSurprise');
+            giftEmoji.textContent = '🎊';
+            giftBox.classList.add('opened');
+            giftHint.style.display = 'none';
+            const rect = giftBox.getBoundingClientRect();
+            launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 60);
+            setTimeout(() => { giftSurprise.classList.add('show'); }, 500);
+        }
+
+        // ===========================
+        // СЕКРЕТНОЕ ПОСЛАНИЕ
+        // ===========================
+        function showSecret() {
+            const msg = document.getElementById('secretMessage');
+            const hint = document.getElementById('doubleClickHint');
+            if (msg) msg.style.display = 'block';
+            if (hint) hint.style.display = 'none';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('typewriter');
+            if (el) {
+                el.addEventListener('dblclick', showSecret);
+                el.style.cursor = 'default';
+                el.title = 'Дважды нажми на меня 💕';
+            }
+        });
+
+        // ===========================
+        // ПЕЧАТНАЯ МАШИНКА
+        // ===========================
+        function typeWriter() {
+            const el = document.getElementById('typewriter');
+            if (!el) return;
+            const text = 'Особенный день';
+            el.textContent = '';
+            let i = 0;
+            function type() {
+                if (i < text.length) { el.textContent += text.charAt(i); i++; setTimeout(type, 130); }
+            }
+            setTimeout(type, 600);
+        }
+
+        // ===========================
+        // МУЗЫКА
+        // ===========================
+        function playMusic() {
+            const music = document.getElementById('bgMusic');
+            music.volume = 0.5;
+            music.play().catch(() => {});
+        }
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            const buttons = document.querySelectorAll('[id^="musicButton"]');
+            if (music.paused) {
+                music.play();
+                buttons.forEach(btn => { btn.textContent = '🎵 Пауза'; });
+            } else {
+                music.pause();
+                buttons.forEach(btn => { btn.textContent = '🎵 Играть'; });
+            }
+        }
+
+        // ===========================
+        // ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ
+        // ===========================
+        function switchPage(fromId, toId) {
+            const fromPage = document.getElementById(fromId);
+            const toPage = document.getElementById(toId);
+            if (fromPage) fromPage.classList.remove('active');
+            if (toPage) toPage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function goToPage3() { switchPage('page2', 'page3'); typeWriter(); }
+        function goToGiftPage() { switchPage('page3', 'page4'); }
+
+        function openInvitation() {
+            playMusic();
+            launchFireworks();
+            setTimeout(() => {
+                document.getElementById('coverScreen').classList.add('hidden');
+                document.getElementById('pagesWrapper').style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 300);
+        }
+    </script>
+</body>
+</html>
